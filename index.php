@@ -54,6 +54,7 @@ function buscarTarefasPorStatus($pdo, $statusId) {
 $tarefasPendentes = buscarTarefasPorStatus($pdo, 1);
 $tarefasEmAndamento = buscarTarefasPorStatus($pdo, 2);
 $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
+$tarefasAtrasadas = buscarTarefasPorStatus($pdo, 4);
 ?>
 
 <!DOCTYPE html>
@@ -65,7 +66,7 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
     <link rel="stylesheet" href="index.css">
     <style>
         /* Estilos Extras para o Modal e Colunas */
-        .kanban-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem; }
+        .kanban-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
         .column-header { margin-bottom: 1rem; border-bottom: 2px solid #334155; padding-bottom: 5px; }
         
         /* Modal Style */
@@ -81,7 +82,7 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
             <div class="dashboard" style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h2>Painel de Controle</h2>
-                    <span>Gerencie as tarefas do seu banco de dados.</span>
+                    <span>Gerencie as tarefas do trabalho do Hiran.</span>
                 </div>
                 <?php if ($_SESSION['perfil_id'] == 1): ?>
                     <button class="btn-add" onclick="abrirModal()">+ Nova Tarefa</button>
@@ -91,6 +92,7 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
 
         <div class="component">
             <div class="kanban-container">
+                
                 <div class="radius-border">
                     <h3 class="column-header">📌 Pendentes</h3>
                     <?php foreach ($tarefasPendentes as $t): ?>
@@ -144,6 +146,34 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
 
                             <div class="card-footer">
                                 <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="radius-border" style="border-color: #ef4444;">
+                    <h3 class="column-header" style="color: #ef4444;">⚠️ Atrasadas</h3>
+                    <?php foreach ($tarefasAtrasadas as $t): ?>
+                        <div class="task-card" style="border-left: 4px solid #ef4444;">
+                            <div class="card-header">
+                                <h4 class="task-title"><?= htmlspecialchars($t['descricao']) ?></h4>
+                                <span class="priority <?= $t['prioridade'] ?>">
+                                    <?= $t['prioridade'] == 'high' ? 'Alta' : ($t['prioridade'] == 'medium' ? 'Média' : 'Baixa') ?>
+                                </span>
+                            </div>
+
+                            <?php if(!empty($t['observacao'])): ?>
+                                <p class="task-description" style="font-size: 0.85rem; color: #8f9db3; margin: 5px 0;">
+                                    <?= htmlspecialchars($t['observacao']) ?>
+                                </p>
+                            <?php endif; ?>
+
+                            <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
+                                <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="date" style="color: #ef4444;">Venceu em: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
                             </div>
                         </div>
                     <?php endforeach; ?>
