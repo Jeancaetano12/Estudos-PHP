@@ -1,4 +1,12 @@
 <?php
+session_start();
+
+// Se não houver ID de usuário na sessão, manda de volta para o login
+if (!isset($_SESSION['usuario_id'])) {
+    header("Location: login.php");
+    exit;
+}
+
 require_once 'config.php';
 
 // 1. Lógica de Cadastro (POST)
