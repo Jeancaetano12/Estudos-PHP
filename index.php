@@ -13,15 +13,16 @@ require_once 'config.php';
 // 1. Lógica de Cadastro (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cadastrar'])) {
     $desc = $_POST['descricao'];
+    $obs = $_POST['observacao'];
     $data_fim = $_POST['data_fim'];
     $status_id = $_POST['status_id'];
     $responsavel_id = $_POST['responsavel_id'];
     $prioridade = $_POST['prioridade'];
 
-    $sql = "INSERT INTO tbTarefas (descricao, data_inicio, data_fim, status_id, atualizado_por, prioridade) 
-            VALUES (?, NOW(), ?, ?, ?, ?)";
+    $sql = "INSERT INTO tbTarefas (descricao, observacao, data_inicio, data_fim, status_id, atualizado_por, prioridade) 
+            VALUES (?, ?, NOW(), ?, ?, ?, ?)";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$desc, $data_fim, $status_id, $responsavel_id, $prioridade]);
+    $stmt->execute([$desc, $obs, $data_fim, $status_id, $responsavel_id, $prioridade]);
     
     header("Location: index.php");
     exit;
@@ -101,6 +102,12 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                                 </span>
                             </div>
 
+                            <?php if(!empty($t['observacao'])): ?>
+                                <p class="task-description" style="font-size: 0.85rem; color: #8f9db3; margin: 5px 0;">
+                                    <?= htmlspecialchars($t['observacao']) ?>
+                                </p>
+                            <?php endif; ?>
+
                             <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
                                 <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
                                 <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
@@ -123,6 +130,12 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                                     <?= $t['prioridade'] == 'high' ? 'Alta' : ($t['prioridade'] == 'medium' ? 'Média' : 'Baixa') ?>
                                 </span>
                             </div>
+
+                            <?php if(!empty($t['observacao'])): ?>
+                                <p class="task-description" style="font-size: 0.85rem; color: #8f9db3; margin: 5px 0;">
+                                    <?= htmlspecialchars($t['observacao']) ?>
+                                </p>
+                            <?php endif; ?>
 
                             <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
                                 <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
@@ -147,6 +160,12 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                                 </span>
                             </div>
 
+                            <?php if(!empty($t['observacao'])): ?>
+                                <p class="task-description" style="font-size: 0.85rem; color: #8f9db3; margin: 5px 0;">
+                                    <?= htmlspecialchars($t['observacao']) ?>
+                                </p>
+                            <?php endif; ?>
+                                
                             <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
                                 <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
                                 <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
@@ -170,6 +189,9 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
     
                 <label>Descrição da Tarefa</label>
                 <input type="text" name="descricao" required placeholder="Ex: Implementar API">
+
+                <label>Observação</label>
+                <input type="text" name="observacao" required placeholder="Ex: Implementar API usando o framework NodeJS">
     
                 <label>Responsável</label>
                 <select name="responsavel_id" required>
