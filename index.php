@@ -7,6 +7,7 @@ if (!isset($_SESSION['usuario_id'])) {
     exit;
 }
 
+
 require_once 'config.php';
 
 // 1. Lógica de Cadastro (POST)
@@ -14,20 +15,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cadastrar'])) {
     $desc = $_POST['descricao'];
     $data_fim = $_POST['data_fim'];
     $status_id = $_POST['status_id'];
+    $responsavel_id = $_POST['responsavel_id'];
+    $prioridade = $_POST['prioridade'];
 
-    $sql = "INSERT INTO tbTarefas (descricao, data_inicio, data_fim, status_id) VALUES (?, NOW(), ?, ?)";
+    $sql = "INSERT INTO tbTarefas (descricao, data_inicio, data_fim, status_id, atualizado_por, prioridade) 
+            VALUES (?, NOW(), ?, ?, ?, ?)";
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$desc, $data_fim, $status_id]);
-    header("Location: index.php"); // Recarrega para limpar o POST
+    $stmt->execute([$desc, $data_fim, $status_id, $responsavel_id, $prioridade]);
+    
+    header("Location: index.php");
     exit;
 }
+// Buscar todos os usuários que possuem o perfil de "Responsável" para popular um campo de seleção no modal
+$responsaveis = $pdo->query("
+    SELECT u.usuario_id, p.nome 
+    FROM seguranca_tbUsuarios u 
+    JOIN cadastro_tbPessoas p ON u.pessoa_id = p.pessoa_id 
+    WHERE p.pessoa_tipo_id = 2
+")->fetchAll();
 
 // 2. Buscar Status para o Select do Modal
 $statusDisponiveis = $pdo->query("SELECT * FROM dominio_tbStatus")->fetchAll();
 
 // 3. Buscar Tarefas Separadas por Colunas
 function buscarTarefasPorStatus($pdo, $statusId) {
-    $stmt = $pdo->prepare("SELECT * FROM tbTarefas WHERE status_id = ? ORDER BY data_fim ASC");
+    $sql = "SELECT t.*, p.nome as responsavel_nome 
+            FROM tbTarefas t 
+            LEFT JOIN seguranca_tbUsuarios u ON t.atualizado_por = u.usuario_id
+            LEFT JOIN cadastro_tbPessoas p ON u.pessoa_id = p.pessoa_id
+            WHERE t.status_id = ? 
+            ORDER BY t.data_fim ASC";
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([$statusId]);
     return $stmt->fetchAll();
 }
@@ -64,7 +82,9 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                     <h2>Painel de Controle</h2>
                     <span>Gerencie as tarefas do seu banco de dados.</span>
                 </div>
-                <button class="btn-add" onclick="abrirModal()">+ Nova Tarefa</button>
+                <?php if ($_SESSION['perfil_id'] == 1): ?>
+                    <button class="btn-add" onclick="abrirModal()">+ Nova Tarefa</button>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -73,9 +93,22 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                 <div class="radius-border">
                     <h3 class="column-header">📌 Pendentes</h3>
                     <?php foreach ($tarefasPendentes as $t): ?>
-                        <div class="task-card" style="margin-bottom: 1rem; border: 1px solid #334155; padding: 10px; border-radius: 5px;">
-                            <p><?= htmlspecialchars($t['descricao']) ?></p>
-                            <span style="font-size: 0.7rem;">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                        <div class="task-card">
+                            <div class="card-header">
+                                <h4 class="task-title"><?= htmlspecialchars($t['descricao']) ?></h4>
+                                <span class="priority <?= $t['prioridade'] ?>">
+                                    <?= $t['prioridade'] == 'high' ? 'Alta' : ($t['prioridade'] == 'medium' ? 'Média' : 'Baixa') ?>
+                                </span>
+                            </div>
+
+                            <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
+                                <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
+                                <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -83,9 +116,22 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                 <div class="radius-border">
                     <h3 class="column-header">⚡ Em Andamento</h3>
                     <?php foreach ($tarefasEmAndamento as $t): ?>
-                        <div class="task-card" style="margin-bottom: 1rem; border: 1px solid #334155; padding: 10px; border-radius: 5px;">
-                            <p><?= htmlspecialchars($t['descricao']) ?></p>
-                            <span style="font-size: 0.7rem;">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                        <div class="task-card">
+                            <div class="card-header">
+                                <h4 class="task-title"><?= htmlspecialchars($t['descricao']) ?></h4>
+                                <span class="priority <?= $t['prioridade'] ?>">
+                                    <?= $t['prioridade'] == 'high' ? 'Alta' : ($t['prioridade'] == 'medium' ? 'Média' : 'Baixa') ?>
+                                </span>
+                            </div>
+
+                            <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
+                                <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
+                                <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -93,9 +139,22 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                 <div class="radius-border">
                     <h3 class="column-header">✅ Concluídas</h3>
                     <?php foreach ($tarefasConcluidas as $t): ?>
-                        <div class="task-card" style="margin-bottom: 1rem; border: 1px solid #334155; padding: 10px; border-radius: 5px; opacity: 0.6;">
-                            <p><?= htmlspecialchars($t['descricao']) ?></p>
-                            <span style="font-size: 0.7rem;">Concluído</span>
+                        <div class="task-card">
+                            <div class="card-header">
+                                <h4 class="task-title"><?= htmlspecialchars($t['descricao']) ?></h4>
+                                <span class="priority <?= $t['prioridade'] ?>">
+                                    <?= $t['prioridade'] == 'high' ? 'Alta' : ($t['prioridade'] == 'medium' ? 'Média' : 'Baixa') ?>
+                                </span>
+                            </div>
+
+                            <div class="task-details" style="font-size: 0.8rem; margin: 10px 0;">
+                                <p><strong>Início:</strong> <?= date('d/m/Y', strtotime($t['data_inicio'])) ?></p>
+                                <p><strong>Responsável:</strong> <?= htmlspecialchars($t['responsavel_nome'] ?? 'Não atribuído') ?></p>
+                            </div>
+
+                            <div class="card-footer">
+                                <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -108,13 +167,34 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
             <h3>Cadastrar Nova Tarefa</h3>
             <form method="POST">
                 <input type="hidden" name="cadastrar" value="1">
-                <label>Descrição</label>
-                <input type="text" name="descricao" required placeholder="O que precisa ser feito?">
-                
-                <label>Data Limite</label>
-                <input type="date" name="data_fim" required>
+    
+                <label>Descrição da Tarefa</label>
+                <input type="text" name="descricao" required placeholder="Ex: Implementar API">
+    
+                <label>Responsável</label>
+                <select name="responsavel_id" required>
+                    <option value="">Selecione quem fará a tarefa...</option>
+                    <?php foreach($responsaveis as $res): ?>
+                        <option value="<?= $res['usuario_id'] ?>"><?= htmlspecialchars($res['nome']) ?></option>
+                    <?php endforeach; ?>
+                </select>
 
-                <label>Status</label>
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label>Prazo Final</label>
+                        <input type="date" name="data_fim" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label>Prioridade</label>
+                        <select name="prioridade">
+                            <option value="low">Baixa</option>
+                            <option value="medium">Média</option>
+                            <option value="high">Alta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label>Status Inicial</label>
                 <select name="status_id">
                     <?php foreach($statusDisponiveis as $s): ?>
                         <option value="<?= $s['status_id'] ?>"><?= $s['descricao'] ?></option>
@@ -122,8 +202,8 @@ $tarefasConcluidas = buscarTarefasPorStatus($pdo, 3);
                 </select>
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-                    <button type="button" onclick="fecharModal()" style="background: #ef4444; padding: 10px;">Cancelar</button>
-                    <button type="submit" style="background: #10b981; padding: 10px;">Salvar</button>
+                    <button type="button" onclick="fecharModal()" style="background: #ef4444; padding: 10px; border-radius: 4px; cursor: pointer;">Cancelar</button>
+                    <button type="submit" style="background: #10b981; padding: 10px; border-radius: 4px; cursor: pointer; color: white;">Salvar Tarefa</button>
                 </div>
             </form>
         </div>
