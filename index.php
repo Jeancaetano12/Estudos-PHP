@@ -117,6 +117,10 @@ $tarefasAtrasadas = buscarTarefasPorStatus($pdo, 4);
 
                             <div class="card-footer">
                                 <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                                <a  href="update_status.php?id=<?= $t['tarefa_id'] ?>&status=2" 
+                                    style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-size: 0.7rem;">
+                                    Atualizar Status para <span class="text-white" style="color: white;">-> ⚡ Em andamento</span>
+                                </a>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -146,6 +150,15 @@ $tarefasAtrasadas = buscarTarefasPorStatus($pdo, 4);
 
                             <div class="card-footer">
                                 <span class="date">Prazo: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                                <a  href="update_status.php?id=<?= $t['tarefa_id'] ?>&status=3" 
+                                    style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-size: 0.7rem;">
+                                    Atualizar Status para <span class="text-white" style="color: white;">-> ✅ Concluído</span>
+                                </a>
+
+                                <a  href="update_status.php?id=<?= $t['tarefa_id'] ?>&status=4" 
+                                    style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-size: 0.7rem;">
+                                    Atualizar Status para <span class="text-white" style="color: white;">-> ⚠️ Atrasada</span>
+                                </a>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -174,6 +187,14 @@ $tarefasAtrasadas = buscarTarefasPorStatus($pdo, 4);
 
                             <div class="card-footer">
                                 <span class="date" style="color: #ef4444;">Venceu em: <?= date('d/m/Y', strtotime($t['data_fim'])) ?></span>
+                                <a  href="update_status.php?id=<?= $t['tarefa_id'] ?>&status=2" 
+                                    style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-size: 0.7rem;">
+                                    Atualizar Status para <span class="text-white" style="color: white;">-> ⚡ Em andamento</span>
+                                </a>
+                                <a  href="update_status.php?id=<?= $t['tarefa_id'] ?>&status=3" 
+                                    style="background: #3b82f6; color: white; padding: 2px 6px; border-radius: 4px; text-decoration: none; font-size: 0.7rem;">
+                                    Atualizar Status para <span class="text-white" style="color: white;">-> ✅ Concluído</span>
+                                </a>    
                             </div>
                         </div>
                     <?php endforeach; ?>
