@@ -11,7 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'email' => trim($_POST['email'] ?? ''),
         'cpf' => trim($_POST['cpf'] ?? ''),
         'nascimento' => $_POST['nascimento'] ?? '',
-        'telefone' => trim($_POST['telefone'] ?? '')
+        'telefone' => trim($_POST['telefone'] ?? ''),
+        'login' => trim($_POST['login'] ?? ''),
+        'senha' => $_POST['senha'] ?? ''
     ];
     
     $resultado = cadastrarPessoa($pdo, $dados);
@@ -52,6 +54,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div style="display: flex; gap: 10px;">
                     <input type="date" name="nascimento" placeholder="Data de Nascimento" style="flex: 1;" required>
                     <input type="text" name="telefone" placeholder="Telefone" style="flex: 1;" required>
+                </div>
+                
+                <h3 style="margin-top: 15px; margin-bottom: 5px; font-size: 1rem; color: #cbd5e1;">Acesso ao Sistema</h3>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" name="login" placeholder="Login de Acesso" style="flex: 1;" required>
+                    <input type="password" name="senha" placeholder="Senha" style="flex: 1;" required>
                 </div>
 
                 <button class="login-btn" type="submit" style="margin-top: 20px;">CADASTRAR</button>

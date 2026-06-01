@@ -1,34 +1,57 @@
 <?php
 
 /**
- * Função para cadastrar uma nova pessoa na tabela cadastro_tbPessoas
+ * Função para cadastrar uma nova pessoa na tabela cadastro_tbPessoas e seu acesso em seguranca_tbUsuarios
  * 
  * @param PDO $pdo Conexão com o banco de dados
- * @param array $dados Array contendo os dados da pessoa
+ * @param array $dados Array contendo os dados da pessoa e do usuário
  * @return array Retorna um array associativo com 'sucesso' e 'mensagem'
  */
 function cadastrarPessoa($pdo, $dados) {
     try {
-        $sql = "INSERT INTO cadastro_tbPessoas (nome, email, cpf, nascimento, telefone) 
-                VALUES (:nome, :email, :cpf, :nascimento, :telefone)";
+        // Inicia a transação, pois vamos inserir em duas tabelas
+        $pdo->beginTransaction();
+
+        // 1. Inserir na tabela de segurança (usuário)
+        $sqlUsuario = "INSERT INTO seguranca_tbUsuarios (nome, login, senha) VALUES (:nome, :login, :senha)";
+        $stmtUsuario = $pdo->prepare($sqlUsuario);
         
-        $stmt = $pdo->prepare($sql);
-        $stmt->bindValue(':nome', $dados['nome']);
-        $stmt->bindValue(':email', $dados['email']);
-        $stmt->bindValue(':cpf', $dados['cpf']);
+        // Criptografar a senha
+        $senhaHash = password_hash($dados['senha'], PASSWORD_DEFAULT);
         
-        // Se a data de nascimento estiver vazia, passamos null
-        $stmt->bindValue(':nascimento', empty($dados['nascimento']) ? null : $dados['nascimento']);
-        $stmt->bindValue(':telefone', empty($dados['telefone']) ? null : $dados['telefone']);
+        $stmtUsuario->bindValue(':nome', $dados['nome']);
+        $stmtUsuario->bindValue(':login', $dados['login']);
+        $stmtUsuario->bindValue(':senha', $senhaHash);
+        $stmtUsuario->execute();
         
-        $stmt->execute();
+        // Pega o ID do usuário que acabou de ser criado
+        $usuario_id = $pdo->lastInsertId();
+
+        // 2. Inserir na tabela de pessoas, usando o usuario_id como vínculo (atualizado_por)
+        $sqlPessoa = "INSERT INTO cadastro_tbPessoas (nome, email, cpf, nascimento, telefone, atualizado_por) 
+                      VALUES (:nome, :email, :cpf, :nascimento, :telefone, :atualizado_por)";
+        $stmtPessoa = $pdo->prepare($sqlPessoa);
         
-        return ['sucesso' => true, 'mensagem' => 'Cadastro realizado com sucesso!'];
+        $stmtPessoa->bindValue(':nome', $dados['nome']);
+        $stmtPessoa->bindValue(':email', $dados['email']);
+        $stmtPessoa->bindValue(':cpf', $dados['cpf']);
+        $stmtPessoa->bindValue(':nascimento', empty($dados['nascimento']) ? null : $dados['nascimento']);
+        $stmtPessoa->bindValue(':telefone', empty($dados['telefone']) ? null : $dados['telefone']);
+        $stmtPessoa->bindValue(':atualizado_por', $usuario_id);
+        
+        $stmtPessoa->execute();
+        
+        // Confirma a transação
+        $pdo->commit();
+        
+        return ['sucesso' => true, 'mensagem' => 'Cadastro realizado com sucesso! Você já pode fazer login.'];
         
     } catch (PDOException $e) {
-        // Código 23000 é violação de constraint (ex: UNIQUE email ou cpf já existente)
+        // Desfaz a transação em caso de erro
+        $pdo->rollBack();
+        
         if ($e->getCode() == 23000) {
-            return ['sucesso' => false, 'mensagem' => 'Erro: E-mail ou CPF já cadastrado.'];
+            return ['sucesso' => false, 'mensagem' => 'Erro: E-mail, CPF ou Login já cadastrado.'];
         }
         return ['sucesso' => false, 'mensagem' => 'Erro ao cadastrar: ' . $e->getMessage()];
     }
