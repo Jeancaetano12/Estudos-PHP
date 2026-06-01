@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS seguranca_tbUsuarios (
 CREATE TABLE IF NOT EXISTS cadastro_tbPessoas (
     pessoa_id INT(11) NOT NULL AUTO_INCREMENT,
     nome VARCHAR(200) NOT NULL,
+    email VARCHAR(200) NOT NULL UNIQUE,
     cpf VARCHAR(14) NOT NULL,
     nascimento DATE,
     telefone VARCHAR(20),
