@@ -13,7 +13,7 @@ function cadastrarPessoa($pdo, $dados) {
         $pdo->beginTransaction();
 
         // 1. Inserir na tabela de segurança (usuário)
-        $sqlUsuario = "INSERT INTO seguranca_tbUsuarios (nome, login, senha) VALUES (:nome, :login, :senha)";
+        $sqlUsuario = "INSERT INTO seguranca_tbUsuarios (nome, login, senha, email) VALUES (:nome, :login, :senha, :email)";
         $stmtUsuario = $pdo->prepare($sqlUsuario);
         
         // Criptografar a senha
@@ -22,6 +22,7 @@ function cadastrarPessoa($pdo, $dados) {
         $stmtUsuario->bindValue(':nome', $dados['nome']);
         $stmtUsuario->bindValue(':login', $dados['login']);
         $stmtUsuario->bindValue(':senha', $senhaHash);
+        $stmtUsuario->bindValue(':email', $dados['email']);
         $stmtUsuario->execute();
         
         // Pega o ID do usuário que acabou de ser criado

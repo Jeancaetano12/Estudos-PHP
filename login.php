@@ -60,7 +60,7 @@
                     } else {
                         alert("Login validado com sucesso !!!");
                         // Login válido
-                        window.location.href = "taskflow.php";
+                        window.location.href = "usuario_listar.php";
                         // Redireciona para a página principal
                     }
                 },
