@@ -70,7 +70,7 @@ require_once 'funcoes.php';
                 <span class="user-greeting">
                     Olá, <?php echo htmlspecialchars($_SESSION['usuario_nome']); ?>!
                 </span>
-                <a href="cadastro_listar.php" class="incluirUsuario-btn">Cadastros</a>
+                <a href="usuario_listar.php" class="incluirUsuario-btn">Usuários</a>
                 <a href="logout.php" class="sair-btn" >Sair</a>
             </div>
         </header>

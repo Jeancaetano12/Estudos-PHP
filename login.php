@@ -60,7 +60,7 @@
                     } else {
                         alert("Login validado com sucesso !!!");
                         // Login válido
-                        window.location.href = "usuario_listar.php";
+                        window.location.href = "cadastro_listar.php";
                         // Redireciona para a página principal
                     }
                 },

@@ -66,12 +66,16 @@ CREATE TABLE IF NOT EXISTS tbTarefas (
     status_id INT(10),
     atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     atualizado_por INT(10),
-    observacao VARCHAR(255),
+    prioridade ENUM('low', 'medium', 'high') DEFAULT 'low',
     PRIMARY KEY (tarefa_id),
     CONSTRAINT FK_TarefaTipo FOREIGN KEY (tarefa_tipo_id) REFERENCES dominio_tbTarefaTipo(tarefa_tipo_id),
     CONSTRAINT FK_Status FOREIGN KEY (status_id) REFERENCES dominio_tbStatus(status_id),
     CONSTRAINT FK_UsuarioAtualizador FOREIGN KEY (atualizado_por) REFERENCES seguranca_tbUsuarios(usuario_id)
 );
+
+-- 5. Inserção de dados iniciais obrigatórios
+INSERT INTO dominio_tbPessoaTipo (descricao) VALUES ('Gestor'), ('Responsável');
+INSERT INTO dominio_tbStatus (descricao) VALUES ('Pendente'), ('Em Andamento'), ('Concluída'), ('Atrasada');
 ```
 
 # 📖 Explicação dos comandos:
