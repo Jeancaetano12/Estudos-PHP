@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
     // em vez de ser gerado aqui com o obsoleto sha1().
 
     $sql = "
-        SELECT senha
+        SELECT usuario_id, senha
         FROM seguranca_tbUsuarios
         WHERE login = ?
         LIMIT 1
@@ -58,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST")
             // Se for igual, login válido
             
             $_SESSION['usuario_nome'] = $vLogin;
+            $_SESSION['usuario_id'] = $resultado['usuario_id'];
             // O session_start() foi removido daqui pois agora ele é iniciado globalmente em funcoes.php
         }
     }

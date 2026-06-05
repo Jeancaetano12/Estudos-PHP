@@ -1,0 +1,55 @@
+@import url('index.css');
+
+.form-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 40px auto;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #f8fafc;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 12px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: white;
+    border-radius: 4px;
+}
+
+.btn-salvar {
+    width: 100%;
+    padding: 12px;
+    background: #10b981;
+    color: white;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-top: 20px;
+    border: none;
+}
+
+.btn-voltar {
+    width: 100%;
+    padding: 12px;
+    background: #64748b;
+    color: white;
+    font-weight: 900;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-top: 10px;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}

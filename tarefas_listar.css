@@ -1,0 +1,338 @@
+@import url('index.css');
+
+/* ── VARIÁVEIS ── */
+:root {
+    --bg-dark: #0b1120;
+    --bg-card: #111827;
+    --bg-card2: #1a2236;
+    --border: #1e3a5f;
+    --accent-blue: #3b82f6;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-slate: #64748b;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Sora', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* ── NAVBAR ── */
+.navbar-custom {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--text-main) !important;
+    text-decoration: none;
+}
+
+.navbar-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+}
+
+.user-badge {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ── BOTÕES ── */
+.btn-taskflow {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    padding: 8px 18px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: filter 0.15s, transform 0.1s;
+    text-decoration: none;
+}
+
+.btn-taskflow:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+.btn-taskflow:active {
+    transform: translateY(0);
+}
+
+.btn-blue {
+    background-color: var(--accent-blue);
+    color: #fff;
+}
+
+.btn-amber {
+    background-color: var(--accent-amber);
+    color: #fff;
+}
+
+.btn-red {
+    background-color: var(--accent-red);
+    color: #fff;
+}
+
+.btn-slate {
+    background-color: var(--accent-slate);
+    color: #fff;
+}
+
+/* ── CARD ── */
+.card-taskflow {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+}
+
+.card-title-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0;
+}
+
+.card-title-bar h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.task-count {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* ── TABELA ── */
+.table-taskflow {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.table-taskflow thead tr {
+    background-color: var(--bg-card2);
+    border-bottom: 2px solid var(--border);
+}
+
+.table-taskflow th {
+    padding: 13px 16px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.table-taskflow tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+
+.table-taskflow tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.06);
+}
+
+.table-taskflow td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    color: var(--text-main);
+}
+
+.table-taskflow td a {
+    color: var(--accent-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.table-taskflow td a:hover {
+    text-decoration: underline;
+}
+
+.table-taskflow .col-id {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.table-taskflow .col-date {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ── RADIO ── */
+.table-taskflow input[type="radio"] {
+    accent-color: var(--accent-blue);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+/* ── BADGES PRIORIDADE ── */
+.badge-priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.badge-high {
+    background: rgba(239, 68, 68, .15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, .3);
+}
+
+.badge-medium {
+    background: rgba(245, 158, 11, .15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, .3);
+}
+
+.badge-low {
+    background: rgba(100, 116, 139, .15);
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, .3);
+}
+
+/* ── BADGES STATUS ── */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-done {
+    background: rgba(34, 197, 94, .12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, .3);
+}
+
+.badge-inprogress {
+    background: rgba(59, 130, 246, .12);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, .3);
+}
+
+.badge-pending {
+    background: rgba(100, 116, 139, .12);
+    color: #94a3b8;
+    border: 1px solid rgba(100, 116, 139, .3);
+}
+
+/* ── EMPTY STATE ── */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    opacity: .4;
+    display: block;
+}
+
+/* ── TOASTS ── */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast-item {
+    background: var(--bg-card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-main);
+    font-size: 0.875rem;
+    min-width: 260px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+    animation: slideIn .25s ease;
+    transition: opacity .3s;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ── RESPONSIVO ── */
+@media (max-width: 768px) {
+    .card-taskflow {
+        padding: 18px 14px;
+    }
+
+    .btn-taskflow {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+
+    .table-taskflow th,
+    .table-taskflow td {
+        padding: 10px 10px;
+    }
+
+    .col-hide-sm {
+        display: none;
+    }
+}
