@@ -133,6 +133,7 @@ require_once 'conexao.php';
                         <th style="width:46px;"></th>
                         <th style="width:60px;">ID</th>
                         <th>Descrição</th>
+                        <th class="col-hide-sm">Responsável</th>
                         <th class="col-hide-sm">Início</th>
                         <th>Fim</th>
                         <th class="col-hide-sm">Prioridade</th>
@@ -141,9 +142,10 @@ require_once 'conexao.php';
                 </thead>
                 <tbody>
 <?php
-$sql = "SELECT t.tarefa_id, t.descricao, t.data_inicio, t.data_fim, t.prioridade, s.descricao as status_desc 
+$sql = "SELECT t.tarefa_id, t.descricao, t.data_inicio, t.data_fim, t.prioridade, s.descricao as status_desc, u.nome as responsavel_nome 
         FROM tbTarefas t
         LEFT JOIN dominio_tbStatus s ON t.status_id = s.status_id
+        LEFT JOIN seguranca_tbUsuarios u ON t.responsavel_id = u.usuario_id
         ORDER BY t.data_fim ASC";
 $stmt = $pdo->query($sql);
 
@@ -180,6 +182,10 @@ if ($stmt->rowCount() > 0) {
         echo "<td><input type='radio' name='sel' value='{$id}'></td>";
         echo "<td class='col-id'>#{$id}</td>";
         echo "<td><a href='tarefa_editar.php?tarefa_id={$id}'>{$desc}</a></td>";
+        
+        $resp = htmlspecialchars($row['responsavel_nome'] ?? 'Não atribuído');
+        echo "<td class='col-hide-sm' style='color: var(--text-muted); font-size: 0.85rem;'><i class='bi bi-person-badge'></i> {$resp}</td>";
+        
         echo "<td class='col-date col-hide-sm'>{$inicio}</td>";
         echo "<td class='col-date'>{$fim}</td>";
         echo "<td class='col-hide-sm'><span class='badge-priority {$priorClass}'><i class='bi bi-{$priorIcon}'></i>{$priorLabel}</span></td>";

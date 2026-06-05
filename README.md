@@ -41,14 +41,12 @@ CREATE TABLE IF NOT EXISTS cadastro_tbPessoas (
     nascimento DATE,
     telefone VARCHAR(20),
     pessoa_tipo_id INT(10),
-    atualizado_por INT(10), -- Este campo será o vínculo
+    atualizado_por INT(10),
     atualizado_em DATE,
     PRIMARY KEY (pessoa_id),
     UNIQUE (cpf),
-    -- Criando o índice necessário para a FK
     INDEX (atualizado_por),
     INDEX (pessoa_tipo_id),
-    -- Criando as Chaves Estrangeiras
     CONSTRAINT fk_pessoas_tipo FOREIGN KEY (pessoa_tipo_id) 
         REFERENCES dominio_tbPessoaTipo (pessoa_tipo_id),
     CONSTRAINT fk_pessoas_usuario FOREIGN KEY (atualizado_por) 
@@ -56,7 +54,7 @@ CREATE TABLE IF NOT EXISTS cadastro_tbPessoas (
         ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- 4. Tabela de Tarefas (Depende de Status, Tipo e Usuário)
+-- 4. Tabela de Tarefas (Modificada para incluir o responsável)
 CREATE TABLE IF NOT EXISTS tbTarefas (
     tarefa_id INT(10) NOT NULL AUTO_INCREMENT,
     descricao VARCHAR(200) NOT NULL UNIQUE,
@@ -64,13 +62,16 @@ CREATE TABLE IF NOT EXISTS tbTarefas (
     data_fim DATE,
     tarefa_tipo_id INT(10),
     status_id INT(10),
+    responsavel_id INT(10), -- 1. Criamos a coluna do mesmo tipo do usuario_id (INT 10)
     atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     atualizado_por INT(10),
     prioridade ENUM('low', 'medium', 'high') DEFAULT 'low',
     PRIMARY KEY (tarefa_id),
     CONSTRAINT FK_TarefaTipo FOREIGN KEY (tarefa_tipo_id) REFERENCES dominio_tbTarefaTipo(tarefa_tipo_id),
     CONSTRAINT FK_Status FOREIGN KEY (status_id) REFERENCES dominio_tbStatus(status_id),
-    CONSTRAINT FK_UsuarioAtualizador FOREIGN KEY (atualizado_por) REFERENCES seguranca_tbUsuarios(usuario_id)
+    CONSTRAINT FK_UsuarioAtualizador FOREIGN KEY (atualizado_por) REFERENCES seguranca_tbUsuarios(usuario_id),
+    -- 2. Criamos o vínculo da Chave Estrangeira apontando para a tabela de usuários
+    CONSTRAINT FK_TarefaResponsavel FOREIGN KEY (responsavel_id) REFERENCES seguranca_tbUsuarios(usuario_id) ON DELETE SET NULL ON UPDATE CASCADE
 );
 
 -- 5. Inserção de dados iniciais obrigatórios
